@@ -323,12 +323,14 @@ void oscilloscope_base_t::DrawNoise(ID2D1DeviceContext * deviceContext) noexcept
         return;
 
     const D2D1_SIZE_U Size = _Bitmaps[0]->GetPixelSize();
-    const UINT32 PixelCount = std::min<UINT32>(2000u, (UINT32) ((Size.width * (double) Size.height * Noise) / 20000.));
+    // Use a percentage of the display area so grain remains visible at different resolutions.
+    // At 100%, cover roughly 2% of the pixels, capped to keep rendering cost bounded.
+    const UINT32 PixelCount = std::min<UINT32>(20000u, (UINT32) ((Size.width * (double) Size.height * Noise) * .02));
 
     if (PixelCount == 0)
         return;
 
-    _NoiseBrush->SetOpacity(.16f * Noise);
+    _NoiseBrush->SetOpacity(.42f * Noise);
 
     for (UINT32 i = 0; i < PixelCount; ++i)
     {
@@ -338,7 +340,7 @@ void oscilloscope_base_t::DrawNoise(ID2D1DeviceContext * deviceContext) noexcept
         _NoiseSeed = (_NoiseSeed * 1664525u) + 1013904223u;
         const FLOAT y = (FLOAT) (_NoiseSeed % std::max<UINT32>(Size.height, 1u));
 
-        deviceContext->FillRectangle(D2D1::RectF(x, y, x + 1.f, y + 1.f), _NoiseBrush.Get());
+        deviceContext->FillRectangle(D2D1::RectF(x, y, x + 1.5f, y + 1.5f), _NoiseBrush.Get());
     }
 
     _NoiseBrush->SetOpacity(1.f);
