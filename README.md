@@ -5,6 +5,7 @@
 
 This is a fork of [stuerp/foo_vis_spectrum_analyzer](https://github.com/stuerp/foo_vis_spectrum_analyzer) focused on the oscilloscope. It gives better visuals for **oscilloscope music**: tracks made to be watched on an oscilloscope.
 
+> **Disclaimer:** I'm not a developer. The changes in this fork were written by AI, so there may be bugs. Please don't report problems with this fork to the original author.
 ### Comparison
 
 | Original | This fork |
