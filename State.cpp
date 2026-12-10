@@ -1446,7 +1446,8 @@ void state_t::Write(stream_writer * stream, abort_callback & abortHandler, bool 
         // Version 38, oscilloscope image controls
         stream->write_object_t(_ImageBrightness, abortHandler);
         stream->write_object_t(_ImageContrast, abortHandler);
-        stream->write_object_t(0.f); // Preserve the version 38 binary layout.
+        const FLOAT LegacyImageNoise = 0.f; // Preserve the version 38 binary layout.
+        stream->write_object_t(LegacyImageNoise, abortHandler);
     }
     catch (exception & ex)
     {
