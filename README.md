@@ -1,4 +1,62 @@
 
+# foo_vis_spectrum_analyzer_better_oscilloscopes
+
+## About this fork
+
+This is a fork of [stuerp/foo_vis_spectrum_analyzer](https://github.com/stuerp/foo_vis_spectrum_analyzer) focused on the oscilloscope. It gives better visuals for **oscilloscope music**: tracks made to be watched on an oscilloscope.
+
+### Comparison
+
+| Original | This fork |
+| :---: | :---: |
+| ![Original oscilloscope](screenshots/that.png) | ![Oscilloscope in this fork](screenshots/this.png) |
+
+### Amplitude axis in X-Y mode
+
+The amplitude axis settings now work in X-Y mode, with grid lines and labels on both axes that follow your settings.
+
+| Mode | Layout |
+| --- | --- |
+| **None** | Centered, from -1.0 to +1.0 on both axes. |
+| **Decibel** | Silence at the bottom left, full level at the top right. |
+| **Linear/n-th root** | Same layout as Decibel, with linear or n-th root scaling. |
+
+Like the normal oscilloscope, **Decibel** and **Linear/n-th root** show only the magnitude of the signal, not its polarity.
+
+### The three modes on the oscilloscope
+
+| None | Decibel | Linear/n-th root |
+| :---: | :---: | :---: |
+| ![X-Y oscilloscope in None mode](screenshots/Normal%20I%20None.png) | ![X-Y oscilloscope in Decibel mode](screenshots/decibel.png) | ![X-Y oscilloscope in Linear/n-th root mode](screenshots/Linearn-th%20I%20root.png) |
+
+### Invert left and right channels
+
+Added **Invert left channel** and **Invert right channel** options that flip the polarity of each channel before it is drawn. Find both options on the **Graphs** page. They are available in X-Y mode with the amplitude axis set to **None**.
+
+### Velocity dimming
+
+Fast-moving parts of the trace are drawn dimmer and slow parts stay brighter, like the beam of an analog CRT. It works in both the normal and the X-Y oscilloscope. It is off by default; enable it on the **Visualization** page.
+
+The ideal settings vary a lot with the frame rate (FPS) and the size of the window the oscilloscope is displayed in, so expect to experiment a little to get it right.
+
+| Setting | What it does |
+| --- | --- |
+| **Sensitivity** | The beam speed at which dimming takes effect. Lower values dim more. |
+| **Min brightness** | The dimmest the trace can get, so fast parts never disappear. |
+| **Response curve** | How sharp the change from bright to dim is, from 0.25 (gradual) to 4 (sharp). |
+
+### Based on
+ 
+This fork is based on the [v0.14.0.0 release](https://github.com/stuerp/foo_vis_spectrum_analyzer/releases/tag/v0.14.0.0) of [foo_vis_spectrum_analyzer](https://github.com/stuerp/foo_vis_spectrum_analyzer) by stuerp.
+
+
+### Download
+ 
+Download the component from the [Releases tab](../../releases) on GitHub. Then double-click the `.fb2k-component` file to install it.
+
+
+
+
 # foo_vis_spectrum_analyzer
 
 [foo_vis_spectrum_analyzer](https://github.com/stuerp/foo_vis_spectrum_analyzer/releases) is a [foobar2000](https://www.foobar2000.org/) component that started as a spectrum analyzer panel.
