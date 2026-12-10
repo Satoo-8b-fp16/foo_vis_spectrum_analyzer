@@ -312,12 +312,12 @@ void oscilloscope_t::DeleteDeviceSpecificResources() noexcept
 /// </summary>
 HRESULT oscilloscope_t::CreateSignalGeometry(const audio_chunk & chunk, const D2D1_SIZE_F & clientSize, ComPtr<ID2D1PathGeometry> & geometry, std::vector<signal_segment_t> & segments) noexcept
 {
-    size_t FrameCount = chunk.get_sample_count();
+    size_t FrameCount = chunk.get_sample_count();                       // get_sample_count() actually returns the number of frames.
     const size_t SourceFrameCount = FrameCount;
     const FLOAT SampleInterval = (SourceFrameCount > 0) ? (FLOAT) (chunk.get_duration() / (double) SourceFrameCount) : 0.f;
     const bool UseVelocityDimming = _State._HasVelocityBrightness;
 
-    segments.clear();                       // get_sample_count() actually returns the number of frames.
+    segments.clear();
 
     const uint32_t ChannelCount         = chunk.get_channel_count();
     const uint32_t AvailableChannelMask = chunk.get_channel_config();         // Mask containing the channels in the audio chunk.
