@@ -21,7 +21,7 @@ The amplitude axis settings now work in X-Y mode, with grid lines and labels on 
 | **Decibel** | Silence at the bottom left, full level at the top right. |
 | **Linear/n-th root** | Same layout as Decibel, with linear or n-th root scaling. |
 
-Like the normal oscilloscope, **Decibel** and **Linear/n-th root** show only the magnitude of the signal, not its polarity.
+>Like the normal oscilloscope, **Decibel** and **Linear/n-th root** show only the magnitude of the signal, not its polarity.
 
 ### The three modes on the oscilloscope
 
