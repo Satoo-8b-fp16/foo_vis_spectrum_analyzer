@@ -55,7 +55,6 @@ protected:
     FLOAT GetVelocityOpacity(FLOAT normalizedDistance, FLOAT sampleInterval) const noexcept;
     FLOAT GetImageOpacity(FLOAT opacity) const noexcept;
     void DrawSignalSegments(ID2D1DeviceContext * deviceContext, const std::vector<signal_segment_t> & segments, FLOAT thickness, FLOAT opacityMultiplier = 1.f) noexcept;
-    void DrawNoise(ID2D1DeviceContext * deviceContext) noexcept;
 
 protected:
     processor_t * _Processor;
@@ -84,8 +83,6 @@ protected:
 
     ComPtr<ID2D1Effect> _OpacityEffect;
     ComPtr<ID2D1Effect> _BlurEffect;
-    ComPtr<ID2D1SolidColorBrush> _NoiseBrush;
-    uint32_t _NoiseSeed = 1u;
 
     // Device dependent resources (Size dependent)
     ComPtr<ID2D1Bitmap1> _Bitmaps[2];

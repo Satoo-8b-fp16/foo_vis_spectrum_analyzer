@@ -61,7 +61,6 @@ BOOL visualization_page_t::OnInitDialog(CWindow w, LPARAM lParam) noexcept
         { IDC_MINIMUM_BRIGHTNESS, "Sets the minimum trace brightness as a percentage, so fast sections never disappear completely." },
         { IDC_IMAGE_BRIGHTNESS, "Adjusts the overall brightness of the oscilloscope trace." },
         { IDC_IMAGE_CONTRAST, "Adjusts the contrast of the oscilloscope trace, especially its dimmer sections." },
-        { IDC_IMAGE_NOISE, "Adds subtle random phosphor grain to the oscilloscope display. Higher values create more visible noise." },
         { IDC_BLUR_SIGMA, "Specifies the number of pixels used for the Gaussian blur. A higher value increases the blurring." },
         { IDC_AFTERGLOW, "Specifies the afterglow of the dispay in ms. Use lower values for a shorter afterglow." },
         { IDC_DOWNMIX, "Enable this setting to downmix the input audio of the oscilloscope to mono." },
@@ -242,7 +241,6 @@ void visualization_page_t::InitializeControls() noexcept
             auto ne = std::make_shared<numeric_edit_t>(); ne->Initialize(GetDlgItem(IDC_IMAGE_CONTRAST)); _NumericEdits.push_back(ne); SetDouble(IDC_IMAGE_CONTRAST, _State->_ImageContrast, 0, 0);
         }
         {
-            auto ne = std::make_shared<numeric_edit_t>(); ne->Initialize(GetDlgItem(IDC_IMAGE_NOISE)); _NumericEdits.push_back(ne); SetDouble(IDC_IMAGE_NOISE, _State->_ImageNoise, 0, 0);
         }
         {
             auto ne = std::make_shared<numeric_edit_t>(); ne->Initialize(GetDlgItem(IDC_BLUR_SIGMA)); _NumericEdits.push_back(ne); SetDouble(IDC_BLUR_SIGMA, _State->_BlurSigma);
@@ -362,7 +360,6 @@ void visualization_page_t::UpdateControls() noexcept
 
     GetDlgItem(IDC_IMAGE_BRIGHTNESS)    .EnableWindow(IsOscilloscope);
     GetDlgItem(IDC_IMAGE_CONTRAST)      .EnableWindow(IsOscilloscope);
-    GetDlgItem(IDC_IMAGE_NOISE)         .EnableWindow(IsOscilloscope);
 
     GetDlgItem(IDC_BLUR_SIGMA)          .EnableWindow((IsOscilloscope ||IsGoniometer) && _State->_HasPhosphorDecay);
     GetDlgItem(IDC_AFTERGLOW)           .EnableWindow((IsOscilloscope ||IsGoniometer) && _State->_HasPhosphorDecay);
@@ -654,12 +651,6 @@ void visualization_page_t::OnEditChange(UINT code, int id, CWindow) noexcept
             ChangedSettings = ConfigurationChanges::Oscilloscope;
             break;
         }
-        case IDC_IMAGE_NOISE:
-        {
-            if (!SetProperty(_State->_ImageNoise, std::clamp((FLOAT) ::_wtof(Text), MinImageNoise, MaxImageNoise))) return;
-            ChangedSettings = ConfigurationChanges::Oscilloscope;
-            break;
-        }
 
         // Goniometer
         case IDC_LOW_VISUAL_GAIN:
@@ -861,12 +852,6 @@ void visualization_page_t::OnEditLostFocus(UINT code, int id, CWindow) noexcept
         case IDC_IMAGE_CONTRAST:
         {
             SetDouble(id, _State->_ImageContrast, 0, 0);
-            ChangedSettings = ConfigurationChanges::Oscilloscope;
-            break;
-        }
-        case IDC_IMAGE_NOISE:
-        {
-            SetDouble(id, _State->_ImageNoise, 0, 0);
             ChangedSettings = ConfigurationChanges::Oscilloscope;
             break;
         }

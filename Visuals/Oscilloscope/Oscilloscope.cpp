@@ -190,7 +190,6 @@ void oscilloscope_t::Render(ID2D1DeviceContext * deviceContext) noexcept
             _SignalLineStyle.Brush->SetOpacity(OldOpacity);
         }
 
-        DrawNoise(_DeviceContext.Get());
 
         hr = _DeviceContext->EndDraw();
     }

@@ -486,7 +486,6 @@
 #define IDC_VELOCITY_CURVE                7239
 #define IDC_IMAGE_BRIGHTNESS              7246
 #define IDC_IMAGE_CONTRAST                7248
-#define IDC_IMAGE_NOISE                   7250
 
 // Bit Meter
 

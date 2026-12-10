@@ -138,7 +138,6 @@ public:
             FLOAT _MinimumTraceBrightness;                               // Percent [0, 100].
             FLOAT _ImageBrightness;                                       // Percent [0, 200].
             FLOAT _ImageContrast;                                         // Percent [0, 200].
-            FLOAT _ImageNoise;                                            // Percent [0, 100].
             uint32_t _FrameCount;
             bool _Downmix;                                              // Downmix the input audio to mono.
             bool _ZeroCrossingTrigger;                                  // Use a zero-crossing trigger.
