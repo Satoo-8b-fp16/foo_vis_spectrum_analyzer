@@ -104,6 +104,13 @@ HRESULT oscilloscope_base_t::CreateDeviceSpecificResources(ID2D1DeviceContext * 
             return hr;
     }
 
+    if (_NoiseBrush == nullptr)
+    {
+        hr = _DeviceContext->CreateSolidColorBrush(D2D1::ColorF(D2D1::ColorF::White), _NoiseBrush.GetAddressOf());
+        if (FAILED(hr))
+            return hr;
+    }
+
     if (_BlurEffect == nullptr)
     {
         hr = _DeviceContext->CreateEffect(CLSID_D2D1GaussianBlur, _BlurEffect.GetAddressOf());
@@ -129,6 +136,7 @@ void oscilloscope_base_t::DeleteDeviceSpecificResources() noexcept
 {
     DeleteSizeDependentResources();
 
+    _NoiseBrush.Reset();
     _BlurEffect.Reset();
     _OpacityEffect.Reset();
 
@@ -293,6 +301,50 @@ FLOAT oscilloscope_base_t::GetVelocityOpacity(FLOAT normalizedDistance, FLOAT sa
 }
 
 /// <summary>
+/// Applies brightness and contrast to a trace opacity.
+/// </summary>
+FLOAT oscilloscope_base_t::GetImageOpacity(FLOAT opacity) const noexcept
+{
+    const FLOAT Brightness = std::clamp(_State._ImageBrightness / 100.f, 0.f, 2.f);
+    const FLOAT Contrast = std::clamp(_State._ImageContrast / 100.f, 0.f, 2.f);
+    const FLOAT Adjusted = std::clamp(((opacity - .5f) * Contrast) + .5f, 0.f, 1.f);
+
+    return std::clamp(Adjusted * Brightness, 0.f, 1.f);
+}
+
+/// <summary>
+/// Adds subtle random phosphor grain to the rendered oscilloscope image.
+/// </summary>
+void oscilloscope_base_t::DrawNoise(ID2D1DeviceContext * deviceContext) noexcept
+{
+    const FLOAT Noise = std::clamp(_State._ImageNoise / 100.f, 0.f, 1.f);
+
+    if ((Noise <= 0.f) || (_NoiseBrush == nullptr) || (_Bitmaps[0] == nullptr))
+        return;
+
+    const D2D1_SIZE_U Size = _Bitmaps[0]->GetPixelSize();
+    const UINT32 PixelCount = std::min<UINT32>(2000u, (UINT32) ((Size.width * (double) Size.height * Noise) / 20000.));
+
+    if (PixelCount == 0)
+        return;
+
+    _NoiseBrush->SetOpacity(.16f * Noise);
+
+    for (UINT32 i = 0; i < PixelCount; ++i)
+    {
+        _NoiseSeed = (_NoiseSeed * 1664525u) + 1013904223u;
+        const FLOAT x = (FLOAT) (_NoiseSeed % std::max<UINT32>(Size.width, 1u));
+
+        _NoiseSeed = (_NoiseSeed * 1664525u) + 1013904223u;
+        const FLOAT y = (FLOAT) (_NoiseSeed % std::max<UINT32>(Size.height, 1u));
+
+        deviceContext->FillRectangle(D2D1::RectF(x, y, x + 1.f, y + 1.f), _NoiseBrush.Get());
+    }
+
+    _NoiseBrush->SetOpacity(1.f);
+}
+
+/// <summary>
 /// Draws individual trace segments with their velocity-dependent brightness.
 /// </summary>
 void oscilloscope_base_t::DrawSignalSegments(ID2D1DeviceContext * deviceContext, const std::vector<signal_segment_t> & segments, FLOAT thickness, FLOAT opacityMultiplier) noexcept
@@ -304,7 +356,7 @@ void oscilloscope_base_t::DrawSignalSegments(ID2D1DeviceContext * deviceContext,
 
     for (const auto & Segment : segments)
     {
-        _SignalLineStyle.Brush->SetOpacity(OriginalOpacity * Segment.Opacity * opacityMultiplier);
+        _SignalLineStyle.Brush->SetOpacity(OriginalOpacity * GetImageOpacity(Segment.Opacity * opacityMultiplier));
         deviceContext->DrawLine(Segment.Start, Segment.End, _SignalLineStyle.Brush.Get(), thickness, _SignalStrokeStyle.Get());
     }
 

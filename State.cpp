@@ -328,6 +328,9 @@ void state_t::Reset() noexcept
     _VelocitySensitivity    = 3000.f;
     _VelocityCurve          = 1.f;
     _MinimumTraceBrightness = 10.f; // percent
+    _ImageBrightness        = 100.f;
+    _ImageContrast          = 100.f;
+    _ImageNoise             = 0.f;
     _FrameCount             = 1024;
     _Downmix                = false;
     _ZeroCrossingTrigger    = false;
@@ -600,6 +603,9 @@ state_t & state_t::operator=(const state_t & other) noexcept
     _VelocitySensitivity    = other._VelocitySensitivity;
     _VelocityCurve          = other._VelocityCurve;
     _MinimumTraceBrightness = other._MinimumTraceBrightness;
+    _ImageBrightness        = other._ImageBrightness;
+    _ImageContrast          = other._ImageContrast;
+    _ImageNoise             = other._ImageNoise;
     _FrameCount              = other._FrameCount;
     _Downmix              = other._Downmix;
     _ZeroCrossingTrigger  = other._ZeroCrossingTrigger;
@@ -1076,6 +1082,13 @@ void state_t::Read(stream_reader * stream, size_t size, abort_callback & abortHa
 
         if (Version >= 37)
             stream->read_object_t(_VelocityCurve, abortHandler);
+
+        if (Version >= 38)
+        {
+            stream->read_object_t(_ImageBrightness, abortHandler);
+            stream->read_object_t(_ImageContrast, abortHandler);
+            stream->read_object_t(_ImageNoise, abortHandler);
+        }
     }
     catch (exception & ex)
     {
@@ -1430,6 +1443,11 @@ void state_t::Write(stream_writer * stream, abort_callback & abortHandler, bool 
 
         // Version 37, velocity brightness response curve
         stream->write_object_t(_VelocityCurve, abortHandler);
+
+        // Version 38, oscilloscope image controls
+        stream->write_object_t(_ImageBrightness, abortHandler);
+        stream->write_object_t(_ImageContrast, abortHandler);
+        stream->write_object_t(_ImageNoise, abortHandler);
     }
     catch (exception & ex)
     {
@@ -1552,6 +1570,13 @@ void state_t::FromJSON(const char * data, size_t size, bool isPreset)
             _VelocitySensitivity    = std::clamp(VelocityBrightness.value("sensitivity", _VelocitySensitivity), MinVelocitySensitivity, MaxVelocitySensitivity);
             _VelocityCurve          = std::clamp(VelocityBrightness.value("curve", _VelocityCurve), MinVelocityCurve, MaxVelocityCurve);
             _MinimumTraceBrightness = std::clamp(VelocityBrightness.value("minimumBrightness", _MinimumTraceBrightness), MinTraceBrightness, MaxTraceBrightness);
+        }
+
+        const auto & ImageControls = Oscilloscope.value("imageControls", json::object());
+        {
+            _ImageBrightness = std::clamp(ImageControls.value("brightness", _ImageBrightness), MinImageBrightness, MaxImageBrightness);
+            _ImageContrast   = std::clamp(ImageControls.value("contrast", _ImageContrast), MinImageContrast, MaxImageContrast);
+            _ImageNoise      = std::clamp(ImageControls.value("noise", _ImageNoise), MinImageNoise, MaxImageNoise);
         }
 
         _Downmix             = Oscilloscope.value("downmix", _Downmix);
@@ -1895,6 +1920,14 @@ json state_t::ToJSON(bool isPreset) const
                         { "sensitivity", _VelocitySensitivity },
                         { "curve", _VelocityCurve },
                         { "minimumBrightness", _MinimumTraceBrightness },
+                    })
+                },
+
+                { "imageControls", json::object
+                    ({
+                        { "brightness", _ImageBrightness },
+                        { "contrast", _ImageContrast },
+                        { "noise", _ImageNoise },
                     })
                 },
 

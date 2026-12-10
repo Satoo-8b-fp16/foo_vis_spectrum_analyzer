@@ -171,7 +171,7 @@ void oscilloscope_t::Render(ID2D1DeviceContext * deviceContext) noexcept
             {
                 FLOAT OldOpacity = _SignalLineStyle.Brush->GetOpacity();
 
-                _SignalLineStyle.Brush->SetOpacity(OldOpacity * .25f);
+                _SignalLineStyle.Brush->SetOpacity(OldOpacity * GetImageOpacity(.25f));
 
                 _DeviceContext->DrawGeometry(Geometry.Get(), _SignalLineStyle.Brush.Get(), _SignalLineStyle._Thickness * 3.f, _SignalStrokeStyle.Get());
 
@@ -184,8 +184,13 @@ void oscilloscope_t::Render(ID2D1DeviceContext * deviceContext) noexcept
             DrawSignalSegments(_DeviceContext.Get(), Segments, _SignalLineStyle._Thickness);
         else if (Geometry)
         {
+            FLOAT OldOpacity = _SignalLineStyle.Brush->GetOpacity();
+            _SignalLineStyle.Brush->SetOpacity(OldOpacity * GetImageOpacity(1.f));
             _DeviceContext->DrawGeometry(Geometry.Get(), _SignalLineStyle.Brush.Get(), _SignalLineStyle._Thickness, _SignalStrokeStyle.Get());
+            _SignalLineStyle.Brush->SetOpacity(OldOpacity);
         }
+
+        DrawNoise(_DeviceContext.Get());
 
         hr = _DeviceContext->EndDraw();
     }

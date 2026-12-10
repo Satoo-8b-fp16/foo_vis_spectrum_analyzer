@@ -605,6 +605,13 @@ inline constexpr FLOAT MaxVelocityCurve = 4.f;
 inline constexpr FLOAT MinTraceBrightness = 0.f;           // Percent.
 inline constexpr FLOAT MaxTraceBrightness = 100.f;
 
+inline constexpr FLOAT MinImageBrightness = 0.f;
+inline constexpr FLOAT MaxImageBrightness = 200.f;
+inline constexpr FLOAT MinImageContrast = 0.f;
+inline constexpr FLOAT MaxImageContrast = 200.f;
+inline constexpr FLOAT MinImageNoise = 0.f;
+inline constexpr FLOAT MaxImageNoise = 100.f;
+
 inline constexpr double MinVisualGain = -12.;
 inline constexpr double MaxVisualGain = +12.;
 

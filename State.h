@@ -136,6 +136,9 @@ public:
             FLOAT _VelocitySensitivity;                                  // Normalized screen widths per second.
             FLOAT _VelocityCurve;                                         // Controls the shape of the speed/brightness response.
             FLOAT _MinimumTraceBrightness;                               // Percent [0, 100].
+            FLOAT _ImageBrightness;                                       // Percent [0, 200].
+            FLOAT _ImageContrast;                                         // Percent [0, 200].
+            FLOAT _ImageNoise;                                            // Percent [0, 100].
             uint32_t _FrameCount;
             bool _Downmix;                                              // Downmix the input audio to mono.
             bool _ZeroCrossingTrigger;                                  // Use a zero-crossing trigger.
@@ -448,7 +451,7 @@ private:
     #pragma endregion
 
 private:
-    static constexpr size_t _CurrentVersion = 37; // v0.14.0.0
+    static constexpr size_t _CurrentVersion = 38; // v0.14.0.0
     static constexpr uint32_t _SchemaVersion = 3; // v0.13.0.0-alpha2
 };
 

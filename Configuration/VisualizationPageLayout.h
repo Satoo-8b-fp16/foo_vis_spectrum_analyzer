@@ -483,11 +483,29 @@
     #define W_V06    36
     #define X_V06    X_V05 + W_V05 + IX
 
+    // Oscilloscope image controls
+    #define W_I00    42
+    #define H_I00    H_LBL
+    #define X_I00    X_V00
+    #define Y_I00    Y_V05 + H_V05 + IY
+    #define W_I01    26
+    #define H_I01    H_TBX
+    #define X_I01    X_I00 + W_I00 + IX
+    #define Y_I01    Y_I00
+    #define W_I02    42
+    #define X_I02    X_I01 + W_I01 + IX
+    #define W_I03    26
+    #define X_I03    X_I02 + W_I02 + IX
+    #define W_I04    28
+    #define X_I04    X_I03 + W_I03 + IX
+    #define W_I05    26
+    #define X_I05    X_I04 + W_I04 + IX
+
     // Checkbox: Downmix to mono
     #define W_A40    80
     #define H_A40    H_CHB
     #define X_A40    X_C64
-    #define Y_A40    Y_V05 + H_V05 + IY
+    #define Y_A40    Y_I00 + H_I00 + IY
 
     // Checkbox: Zero-crossing trigger
     #define W_A42    80
@@ -551,4 +569,4 @@
     #define H_A01   11 + H_A03 + 7
 
 #define W_B18  W_B14
-#define H_B18  11 + H_C56 + IY + H_C79 + IY + H_C68 + IY + H_V00 + IY + H_V01 + IY + H_V05 + IY + H_A40 + IY + H_A46 + IY + H_A01 + IY + 7
+#define H_B18  11 + H_C56 + IY + H_C79 + IY + H_C68 + IY + H_V00 + IY + H_V01 + IY + H_V05 + IY + H_I00 + IY + H_A40 + IY + H_A46 + IY + H_A01 + IY + 7
