@@ -58,11 +58,12 @@ void oscilloscope_xy_t::Render(ID2D1DeviceContext * deviceContext) noexcept
         return;
 
     ComPtr<ID2D1TransformedGeometry> TransformedGeometry;
+    std::vector<signal_segment_t> Segments;
 
     // Create the signal.
     if (!_State._IsPaused || (_State._IsPaused && _State._VisualizeDuringPause))
     {
-        hr = CreateSignalGeometry(_Processor->_Chunk, TransformedGeometry);
+        hr = CreateSignalGeometry(_Processor->_Chunk, TransformedGeometry, Segments);
 
         if (FAILED(hr))
             return;
@@ -100,7 +101,9 @@ void oscilloscope_xy_t::Render(ID2D1DeviceContext * deviceContext) noexcept
             }
 
             // Draw a faded and wide version of the signal.
-            if (TransformedGeometry)
+            if (_State._HasVelocityBrightness)
+                DrawSignalSegments(_DeviceContext.Get(), Segments, _SignalLineStyle._Thickness * 3.f, .25f);
+            else if (TransformedGeometry)
             {
                 FLOAT OldOpacity = _SignalLineStyle.Brush->GetOpacity();
 
@@ -113,7 +116,9 @@ void oscilloscope_xy_t::Render(ID2D1DeviceContext * deviceContext) noexcept
         }
 
         // Draw the new content.
-        if (TransformedGeometry)
+        if (_State._HasVelocityBrightness)
+            DrawSignalSegments(_DeviceContext.Get(), Segments, _SignalLineStyle._Thickness);
+        else if (TransformedGeometry)
         {
             _DeviceContext->DrawGeometry(TransformedGeometry.Get(), _SignalLineStyle.Brush.Get(), _SignalLineStyle._Thickness, _SignalStrokeStyle.Get());
         }
@@ -368,9 +373,14 @@ HRESULT oscilloscope_xy_t::CreateStaticContent() noexcept
 /// <summary>
 /// Creates the path geometry for the signal.
 /// </summary>
-HRESULT oscilloscope_xy_t::CreateSignalGeometry(const audio_chunk & chunk, ComPtr<ID2D1TransformedGeometry> & transformedGeometry) noexcept
+HRESULT oscilloscope_xy_t::CreateSignalGeometry(const audio_chunk & chunk, ComPtr<ID2D1TransformedGeometry> & transformedGeometry, std::vector<signal_segment_t> & segments) noexcept
 {
-    size_t FrameCount = chunk.get_sample_count();                                               // get_sample_count() actually returns the number of frames.
+    size_t FrameCount = chunk.get_sample_count();
+    const size_t SourceFrameCount = FrameCount;
+    const FLOAT SampleInterval = (SourceFrameCount > 0) ? (FLOAT) (chunk.get_duration() / (double) SourceFrameCount) : 0.f;
+    const bool UseVelocityDimming = _State._HasVelocityBrightness;
+
+    segments.clear();                                               // get_sample_count() actually returns the number of frames.
 
     const uint32_t ChannelCount         = chunk.get_channel_count();
     const uint32_t AvailableChannelMask = chunk.get_channel_config();                           // Mask containing the channels in the audio chunk.
@@ -404,38 +414,60 @@ HRESULT oscilloscope_xy_t::CreateSignalGeometry(const audio_chunk & chunk, ComPt
 
     // Create the signal geometry.
     {
+        HRESULT hr = S_OK;
         ComPtr<ID2D1PathGeometry> Geometry;
+        ComPtr<ID2D1GeometrySink> Sink;
 
-        HRESULT hr = Direct2DFactory::Get()->CreatePathGeometry(Geometry.GetAddressOf());
-
-        if (SUCCEEDED(hr))
+        if (!UseVelocityDimming)
         {
-            ComPtr<ID2D1GeometrySink> Sink;
+            hr = Direct2DFactory::Get()->CreatePathGeometry(Geometry.GetAddressOf());
+            if (FAILED(hr))
+                return hr;
 
             hr = Geometry->Open(Sink.GetAddressOf());
+            if (FAILED(hr))
+                return hr;
+        }
 
-            auto x = (FLOAT) std::clamp(Frames[Channel1] * _State._XInputGain, -1., 1.);
-            auto y = (FLOAT) std::clamp(Frames[Channel2] * _State._YInputGain, -1., 1.);
+        const auto Rotate = D2D1::Matrix3x2F::Rotation(_State._Rotation, D2D1::Point2F(0.f, 0.f));
+        const auto TraceTransform = Rotate * _ScaleTransform * _TranslateTransform;
 
-            Sink->BeginFigure(D2D1::Point2F(x, y), D2D1_FIGURE_BEGIN_HOLLOW);
+        auto x = (FLOAT) std::clamp(Frames[Channel1] * _State._XInputGain, -1., 1.);
+        auto y = (FLOAT) std::clamp(Frames[Channel2] * _State._YInputGain, -1., 1.);
+        D2D1_POINT_2F PreviousPoint = D2D1::Point2F(x, y);
 
-            for (size_t i = ChannelCount; i < FrameCount; i += ChannelCount)
+        if (!UseVelocityDimming)
+            Sink->BeginFigure(PreviousPoint, D2D1_FIGURE_BEGIN_HOLLOW);
+
+        for (size_t i = ChannelCount; i < FrameCount; i += ChannelCount)
+        {
+            x = (FLOAT) std::clamp(Frames[Channel1 + i] * _State._XInputGain, -1., 1.);
+            y = (FLOAT) std::clamp(Frames[Channel2 + i] * _State._YInputGain, -1., 1.);
+            const D2D1_POINT_2F CurrentPoint = D2D1::Point2F(x, y);
+
+            if (UseVelocityDimming)
             {
-                x = (FLOAT) std::clamp(Frames[Channel1 + i] * _State._XInputGain, -1., 1.);
-                y = (FLOAT) std::clamp(Frames[Channel2 + i] * _State._YInputGain, -1., 1.);
-
-                Sink->AddLine(D2D1::Point2F(x, y));
+                // [-1, 1] spans the full display diameter, so divide by two for a fraction of screen size.
+                const FLOAT DX = (CurrentPoint.x - PreviousPoint.x) * .5f;
+                const FLOAT DY = (CurrentPoint.y - PreviousPoint.y) * .5f;
+                const FLOAT Distance = std::sqrtf((DX * DX) + (DY * DY));
+                segments.push_back({ TraceTransform.TransformPoint(PreviousPoint), TraceTransform.TransformPoint(CurrentPoint), GetVelocityOpacity(Distance, SampleInterval) });
             }
+            else
+                Sink->AddLine(CurrentPoint);
 
+            PreviousPoint = CurrentPoint;
+        }
+
+        if (!UseVelocityDimming)
+        {
             Sink->EndFigure(D2D1_FIGURE_END_OPEN);
-
             hr = Sink->Close();
         }
 
-        if (SUCCEEDED(hr))
+        if (SUCCEEDED(hr) && !UseVelocityDimming)
         {
             const auto Rotate = D2D1::Matrix3x2F::Rotation(_State._Rotation, D2D1::Point2F(0.f, 0.f));
-
             hr = Direct2DFactory::Get()->CreateTransformedGeometry(Geometry.Get(), Rotate * _ScaleTransform * _TranslateTransform, transformedGeometry.GetAddressOf());
         }
 
