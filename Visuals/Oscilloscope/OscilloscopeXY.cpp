@@ -102,12 +102,7 @@ void oscilloscope_xy_t::Render(ID2D1DeviceContext * deviceContext) noexcept
 
             // Draw a faded and wide version of the signal.
             if (_State._HasVelocityBrightness)
-            {
-                const auto Rotate = D2D1::Matrix3x2F::Rotation(_State._Rotation, D2D1::Point2F(0.f, 0.f));
-                _DeviceContext->SetTransform(Rotate * _ScaleTransform * _TranslateTransform);
                 DrawSignalSegments(_DeviceContext.Get(), Segments, _SignalLineStyle._Thickness * 3.f, .25f);
-                _DeviceContext->SetTransform(D2D1::Matrix3x2F::Identity());
-            }
             else if (TransformedGeometry)
             {
                 FLOAT OldOpacity = _SignalLineStyle.Brush->GetOpacity();
@@ -122,12 +117,7 @@ void oscilloscope_xy_t::Render(ID2D1DeviceContext * deviceContext) noexcept
 
         // Draw the new content.
         if (_State._HasVelocityBrightness)
-        {
-            const auto Rotate = D2D1::Matrix3x2F::Rotation(_State._Rotation, D2D1::Point2F(0.f, 0.f));
-            _DeviceContext->SetTransform(Rotate * _ScaleTransform * _TranslateTransform);
             DrawSignalSegments(_DeviceContext.Get(), Segments, _SignalLineStyle._Thickness);
-            _DeviceContext->SetTransform(D2D1::Matrix3x2F::Identity());
-        }
         else if (TransformedGeometry)
         {
             _DeviceContext->DrawGeometry(TransformedGeometry.Get(), _SignalLineStyle.Brush.Get(), _SignalLineStyle._Thickness, _SignalStrokeStyle.Get());
@@ -439,6 +429,9 @@ HRESULT oscilloscope_xy_t::CreateSignalGeometry(const audio_chunk & chunk, ComPt
                 return hr;
         }
 
+        const auto Rotate = D2D1::Matrix3x2F::Rotation(_State._Rotation, D2D1::Point2F(0.f, 0.f));
+        const auto TraceTransform = Rotate * _ScaleTransform * _TranslateTransform;
+
         auto x = (FLOAT) std::clamp(Frames[Channel1] * _State._XInputGain, -1., 1.);
         auto y = (FLOAT) std::clamp(Frames[Channel2] * _State._YInputGain, -1., 1.);
         D2D1_POINT_2F PreviousPoint = D2D1::Point2F(x, y);
@@ -458,7 +451,7 @@ HRESULT oscilloscope_xy_t::CreateSignalGeometry(const audio_chunk & chunk, ComPt
                 const FLOAT DX = (CurrentPoint.x - PreviousPoint.x) * .5f;
                 const FLOAT DY = (CurrentPoint.y - PreviousPoint.y) * .5f;
                 const FLOAT Distance = std::sqrtf((DX * DX) + (DY * DY));
-                segments.push_back({ PreviousPoint, CurrentPoint, GetVelocityOpacity(Distance, SampleInterval) });
+                segments.push_back({ TraceTransform.TransformPoint(PreviousPoint), TraceTransform.TransformPoint(CurrentPoint), GetVelocityOpacity(Distance, SampleInterval) });
             }
             else
                 Sink->AddLine(CurrentPoint);
