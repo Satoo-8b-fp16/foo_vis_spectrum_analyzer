@@ -447,7 +447,7 @@ private:
     #pragma endregion
 
 private:
-    static constexpr size_t _CurrentVersion = 36; // v0.14.1.0
+    static constexpr size_t _CurrentVersion = 36; // v0.14.0.0
     static constexpr uint32_t _SchemaVersion = 3; // v0.13.0.0-alpha2
 };
 
